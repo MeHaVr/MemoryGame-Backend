@@ -1,0 +1,48 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
+{
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ChakrounAnas.turbo-console-log",
+        "christian-kohler.npm-intellisense",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "GitHub.copilot-chat",
+        "GitHub.copilot",
+        "Gruntfuggly.todo-tree",
+        "humao.rest-client",
+        "Prisma.prisma",
+        "redhat.vscode-yaml",
+        "streetsidesoftware.code-spell-checker",
+        "vivaxy.vscode-conventional-commits",
+        "waderyan.gitblame"
+      ],
+      // Set *default* container specific settings.json values on container create.
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnPaste": true,
+        "editor.formatOnSave": true,
+        "editor.formatOnSaveMode": "file",
+        "eslint.format.enable": true,
+        "gitblame.inlineMessageFormat": "Blame ${author.name} (${time.ago}) - ${commit.summary}",
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "yaml.schemas": {
+          "https://appsteam-pipeline.dev-scapp.swisscom.com/pipeline-yaml-schema-application.json": ".cicd/pipeline.yml",
+          "https://appsteam-pipeline.dev-scapp.swisscom.com/pipeline-yaml-schema-environment.json": ".cicd/environments/**.yml"
+        }
+      }
+    }
+  },
+  "dockerComposeFile": "docker-compose.yml",
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  "forwardPorts": [3000, 3306, 8080],
+  "initializeCommand": "if [ ! -f .npmrc ]; then cp ~/.npmrc .npmrc; fi",
+  "name": "memoryAppBackend",
+  // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": "bash -i .devcontainer/post-create.sh; npm i",
+  // Comment out connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
+  "remoteUser": "node",
+  "service": "application",
+  "workspaceFolder": "/workspace"
+}

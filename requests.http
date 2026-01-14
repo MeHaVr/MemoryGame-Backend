@@ -1,0 +1,36 @@
+# This file is used in conjunction with the Rest Client extension for Visual Studio Code (extension ID : shumao.rest-client)
+# Documentation : https://github.com/Huachao/vscode-restclient/blob/master/README.md
+
+# Like Insomnia or Postman it is used to send HTTP requests to test API endpoints
+
+#Varibale for backend server path
+@backendServer=http://localhost:3000/api
+
+########################################## Scores ##########################################
+
+################################
+# Get all scores
+GET {{backendServer}}/scores
+content-type: application/json
+################################
+
+################################
+# Add a score
+POST {{backendServer}}/score
+content-type: application/json
+
+{
+  "username" : "testUser",
+  "score" : 28,
+  "date" : "2024-06-10"
+}
+################################
+
+
+########################################## Cards ##########################################
+
+################################
+# Get all cards
+GET {{backendServer}}/cards
+content-type: application/json
+################################

@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Card {
+  id    Int    @id @default(autoincrement())
+  title String @unique
+  url   String
+}
+
+model Score {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  score    Int
+  date     String
+}

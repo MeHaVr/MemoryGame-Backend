@@ -1,0 +1,87 @@
+# The bridge network allows the services
+# to be available for other applications
+# within WSL2
+networks:
+  memory-app-network:
+    # Make sure sure this uses the same name as other
+    # applications that want to connect
+    # Meaning, this should be the same network as the frontend
+    name: memory-app-network
+    driver: bridge
+
+volumes:
+  # Volumes to store the mariadb data to persist
+  # it throughout multiple startups
+  memory-app-backend-mariadb-10.11__data:
+    driver: local
+  memory-app-backend-mariadb-10.11__config:
+    driver: local
+
+services:
+  application:
+    container_name: memory-app-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Use the default non-root user 1000
+        USER_UID: 1000
+        USER_GID: 1000
+    networks:
+      - memory-app-network
+    volumes:
+      # VSCode workspace (DO NOT REMOVE THIS)
+      - ..:/workspace:cached
+      # Bind the SSH folder to access git remotes (aka GitLab)
+      - ~/.ssh:/home/node/.ssh:ro
+      # Bind user .npmrc file to get credentials in container
+      - ~/.npmrc:/home/node/.npmrc:ro
+      # Bind the docker socket to access docker from within the container
+      # - /var/run/docker.sock:/var/run/docker.sock
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+    # Uncomment the next line to use a non-root user for all processes.
+    user: node
+
+    env_file:
+      - ./workspace.env
+
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally.
+    ports:
+      - 3000:3000
+      - 3306:3306
+      - 8080:8080
+
+  memory-app-backend-mariadb-10.11:
+    container_name: memory-app-backend-mariadb-10.11
+    image: mariadb:10.11
+    network_mode: service:application
+    volumes:
+      - type: bind
+        source: ./init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+      - type: volume
+        source: memory-app-backend-mariadb-10.11__data
+        target: /etc
+        volume:
+          nocopy: false
+      - type: volume
+        source: memory-app-backend-mariadb-10.11__config
+        target: /var/lib/mysql
+        volume:
+          nocopy: false
+    env_file:
+      - ./mariadb.env
+
+  # PHP MyAdmin for managing db
+  memory-app-backend-phpmyadmin:
+    container_name: memory-app-backend-phpmyadmin
+    image: phpmyadmin:5
+    network_mode: service:application
+    env_file:
+      - ./phpmyadmin.env
+    depends_on:
+      - memory-app-backend-mariadb-10.11
